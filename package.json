@@ -1,0 +1,29 @@
+{
+  "name": "rotaie",
+  "version": "1.0.0",
+  "description": "Live map of every train in Italy, with delays, history, line performance and trip risk. Self-hosted.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
+    "demo": "node tools/demo.js",
+    "mock": "node tools/mock-upstream.js",
+    "rail:build": "node --disable-warning=ExperimentalWarning tools/build-rail-graph.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource/barlow": "5.3.1",
+    "@fontsource/barlow-condensed": "5.3.1",
+    "maplibre-gl": "6.22.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mastro993/rotaie.git"
+  },
+  "author": "Federico Mastrini"
+}

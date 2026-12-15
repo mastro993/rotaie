@@ -1,0 +1,26 @@
+name: rotaie
+
+services:
+  rotaie:
+    build: .
+    image: rotaie:latest
+    container_name: rotaie
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:8080"
+    volumes:
+      - ./data:/data
+    environment:
+      # Any of these can be set in a .env file next to this one (see .env.example).
+      - VT_MAX_RPS=${VT_MAX_RPS:-6}
+      - VT_CONCURRENCY=${VT_CONCURRENCY:-4}
+      - TRACK_INTERVAL_S=${TRACK_INTERVAL_S:-120}
+      - DISCOVERY_SHARE=${DISCOVERY_SHARE:-0.25}
+      - ENABLE_ITALO=${ENABLE_ITALO:-true}
+      - ITALO_INTERVAL_S=${ITALO_INTERVAL_S:-150}
+      - PUSH_INTERVAL_S=${PUSH_INTERVAL_S:-4}
+      - RAIL_GEOMETRY=${RAIL_GEOMETRY:-auto}
+      - RETENTION_DAYS=${RETENTION_DAYS:-120}
+      - ON_TIME_MIN=${ON_TIME_MIN:-5}
+      - LATE_MIN=${LATE_MIN:-15}
+      - LOG_LEVEL=${LOG_LEVEL:-info}

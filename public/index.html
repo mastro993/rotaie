@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rotaie · Italian trains live</title>
+  <meta name="description" content="Every train in Italy on a live map, with delays, history, line performance and trip risk.">
+  <meta name="theme-color" content="#10224A">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/maplibre-gl/maplibre-gl.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div id="map" aria-label="Map of Italy with live trains"></div>
+
+  <aside id="board" class="board" aria-label="Trains and analysis">
+    <div class="sheet-handle" id="sheet-handle" aria-hidden="true"></div>
+    <header class="board-head">
+      <div class="brand">
+        <span class="wordmark">Rotaie</span>
+        <span class="mode-pill" id="mode-pill">Live</span>
+        <time class="clock" id="clock" aria-live="off">--:--</time>
+      </div>
+      <div class="search" role="search">
+        <label class="sr-only" for="q">Search a train number or a station</label>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Train number or station">
+        <kbd class="search-key" aria-hidden="true">/</kbd>
+        <div id="search-results" class="results" role="listbox" hidden></div>
+      </div>
+      <dl class="pulse" id="pulse">
+        <div><dt>Running</dt><dd id="kpi-running">—</dd></div>
+        <div><dt>On time now</dt><dd id="kpi-ontime">—</dd></div>
+        <div><dt>Average delay</dt><dd id="kpi-avg">—</dd></div>
+        <div><dt>15+ min late</dt><dd id="kpi-late">—</dd></div>
+      </dl>
+      <nav class="tabs" role="tablist" aria-label="Views">
+        <button role="tab" data-tab="live" aria-selected="true">Trains</button>
+        <button role="tab" data-tab="trip" aria-selected="false">Plan a trip</button>
+        <button role="tab" data-tab="network" aria-selected="false">Network</button>
+        <button role="tab" data-tab="lines" aria-selected="false">Lines</button>
+      </nav>
+    </header>
+
+    <section class="tab-body" id="tab-live" role="tabpanel"></section>
+    <section class="tab-body" id="tab-trip" role="tabpanel" hidden></section>
+    <section class="tab-body" id="tab-network" role="tabpanel" hidden></section>
+    <section class="tab-body" id="tab-lines" role="tabpanel" hidden></section>
+  </aside>
+
+  <aside id="detail" class="detail" aria-live="polite" hidden></aside>
+
+  <div class="map-tools" id="map-tools">
+    <div class="seg" role="group" aria-label="Basemap" id="basemaps"></div>
+    <button class="tool" id="layers-btn" aria-expanded="false" aria-controls="layers-menu">Layers</button>
+    <div class="layers-menu" id="layers-menu" hidden>
+      <label><input type="checkbox" data-layer="stations" checked> Stations</label>
+      <label><input type="checkbox" data-layer="labels" checked> Train labels</label>
+      <label><input type="checkbox" data-layer="railway"> Railway lines (OpenRailwayMap)</label>
+      <label><input type="checkbox" data-layer="hotspots"> Where delay builds up</label>
+    </div>
+  </div>
+
+  <div class="legend" id="legend" aria-label="Delay colours"></div>
+
+  <div class="timebar" id="timebar">
+    <button class="live-btn" id="go-live" aria-pressed="true">Live</button>
+    <label class="sr-only" for="tb-date">Day to replay</label>
+    <input type="date" id="tb-date">
+    <button class="tool icon" id="tb-play" aria-label="Play">▶</button>
+    <label class="sr-only" for="tb-slider">Time of day</label>
+    <input type="range" id="tb-slider" min="0" max="1439" step="1">
+    <output id="tb-time">--:--</output>
+    <label class="sr-only" for="tb-speed">Replay speed</label>
+    <select id="tb-speed">
+      <option value="30">30×</option>
+      <option value="60" selected>60×</option>
+      <option value="300">5 min/s</option>
+      <option value="900">15 min/s</option>
+    </select>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
