@@ -43,15 +43,15 @@ docker compose up -d
 
 The most useful settings:
 
-| Variable | Default | What it does |
-|---|---|---|
-| `PORT` | `8736` | Port on the host |
-| `VT_MAX_RPS` | `6` | Maximum requests per second to ViaggiaTreno. Please keep it low. |
-| `TRACK_INTERVAL_S` | `120` | How often each running train is refreshed, in seconds |
-| `ENABLE_ITALO` | `true` | Also collect Italo trains |
-| `RAIL_GEOMETRY` | `auto` | `auto` downloads the real track shapes once, `off` keeps straight lines between stops |
-| `RETENTION_DAYS` | `120` | Days of history to keep, roughly 15–25 MB per day |
-| `ON_TIME_MIN` / `LATE_MIN` | `5` / `15` | Delay thresholds used in the statistics |
+| Variable                   | Default    | What it does                                                                          |
+| -------------------------- | ---------- | ------------------------------------------------------------------------------------- |
+| `PORT`                     | `8736`     | Port on the host                                                                      |
+| `VT_MAX_RPS`               | `6`        | Maximum requests per second to ViaggiaTreno. Please keep it low.                      |
+| `TRACK_INTERVAL_S`         | `120`      | How often each running train is refreshed, in seconds                                 |
+| `ENABLE_ITALO`             | `true`     | Also collect Italo trains                                                             |
+| `RAIL_GEOMETRY`            | `auto`     | `auto` downloads the real track shapes once, `off` keeps straight lines between stops |
+| `RETENTION_DAYS`           | `120`      | Days of history to keep, roughly 15–25 MB per day                                     |
+| `ON_TIME_MIN` / `LATE_MIN` | `5` / `15` | Delay thresholds used in the statistics                                               |
 
 `.env.example` lists every option with a short explanation.
 
@@ -86,7 +86,7 @@ docker run -d --name rotaie --restart unless-stopped \
 
 On Unraid, Rotaie runs as a Compose stack using the ready-made image `ghcr.io/mastro993/rotaie`. You don't need the terminal or a copy of the code.
 
-1. **Install a Compose plugin.** In the **Apps** tab, search for *Docker Compose Manager* (or *Compose Manager Plus*) and install it. Skip this if you already have one.
+1. **Install a Compose plugin.** In the **Apps** tab, search for _Docker Compose Manager_ (or _Compose Manager Plus_) and install it. Skip this if you already have one.
 2. **Create the stack.** In the **Docker** tab, scroll down to the Compose section, click **Add New Stack** and name it `rotaie`.
 3. **Paste the compose file.** Click the gear next to the `rotaie` stack, choose **Edit Stack**, then **Compose File**, paste this and save:
 
@@ -124,27 +124,28 @@ A few things worth knowing:
 
 ## Run without Docker
 
-You need Node.js 22.13 or newer.
+You need Node.js 22.13 or newer and [pnpm](https://pnpm.io) 10.
 
 ```bash
-npm ci
-npm start          # reads .env if present
+pnpm install
+pnpm build
+pnpm start         # reads .env if present, serves the API and the web app on :8736
 ```
 
-To try the interface without contacting the real services, run `npm run demo`. It starts a local mock of the railway APIs with an invented timetable and three weeks of invented history.
+To try the interface without contacting the real services, run `pnpm demo`. It builds the web app, starts a local mock of the railway APIs with an invented timetable and three weeks of invented history, and serves everything on http://localhost:8736.
 
 ## How it works
 
-| Source | Covers | How it's used |
-|---|---|---|
+| Source                                                                         | Covers                                                                                          | How it's used                                                                    |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | [ViaggiaTreno](http://www.viaggiatreno.it) (RFI / Trenitalia public endpoints) | Every train on the RFI network: Frecce, Intercity, Regionale, Tper, Trenord on RFI lines, EC/EN | Station boards are swept to find trains, then each train's full status is polled |
-| Italo In Viaggio (Italo's live station boards) | Italo trains | The boards of about 60 Italo stations are stitched together into trains |
-| OpenStreetMap through Overpass (optional, one-off) | Track geometry | Trains follow the rails between stops instead of straight lines |
-| OpenFreeMap, OpenRailwayMap | Map tiles | Loaded by your browser |
+| Italo In Viaggio (Italo's live station boards)                                 | Italo trains                                                                                    | The boards of about 60 Italo stations are stitched together into trains          |
+| OpenStreetMap through Overpass (optional, one-off)                             | Track geometry                                                                                  | Trains follow the rails between stops instead of straight lines                  |
+| OpenFreeMap, OpenRailwayMap                                                    | Map tiles                                                                                       | Loaded by your browser                                                           |
 
 **Positions are estimated.** No public source gives GPS positions for Italian trains. Rotaie places each train along its route from three things: actual times at the stops it has passed, the schedule plus the live delay for the stops ahead, and the last point where RFI detected it. Between stops the train speeds up, cruises and brakes. That's accurate to roughly a minute of running. It's not a GPS fix.
 
-**Track shapes.** With `RAIL_GEOMETRY=auto`, about 90 seconds after the first start Rotaie downloads the Italian railway network from OpenStreetMap in the background. This takes 30–60 minutes and a few hundred MB of memory, once. Until it finishes, trains move in straight lines. To rebuild it later, run `docker compose exec rotaie npm run rail:build`.
+**Track shapes.** With `RAIL_GEOMETRY=auto`, about 90 seconds after the first start Rotaie downloads the Italian railway network from OpenStreetMap in the background. This takes 30–60 minutes and a few hundred MB of memory, once. Until it finishes, trains move in straight lines. To rebuild it later, run `docker compose exec rotaie node dist/build-rail-graph.mjs` (or `pnpm rail:build` without Docker).
 
 ## Limitations
 
@@ -157,46 +158,64 @@ To try the interface without contacting the real services, run `npm run demo`. I
 
 The web page uses a JSON API that you can use too:
 
-| Endpoint | Returns |
-|---|---|
-| `GET /api/live`, `GET /api/stream` | Snapshot of all trains; Server-Sent Events with `pos` and `meta` updates |
-| `GET /api/search?q=` | Trains and stations matching a number or a name |
-| `GET /api/train/:id` | One run: stops, times, delays, route geometry, history summary |
-| `GET /api/train-number/:num?days=` | History of a train number |
-| `GET /api/station/:code`, `/board` | Station statistics; live departures and arrivals |
-| `GET /api/trip?from=&to=&date=&time=` | Direct trains between two stations, with risk |
-| `GET /api/corridor?from=&to=&days=` | Performance of a stretch |
-| `GET /api/overview?date=`, `/api/trend?days=` | Network punctuality for a day; daily trend |
-| `GET /api/segments?days=`, `/api/routes?days=` | Where delay builds up; busiest relations |
-| `GET /api/replay?t=` | Every train's position at a past moment |
-| `GET /api/status` | Collector health |
+| Endpoint                                       | Returns                                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------------ |
+| `GET /api/live`, `GET /api/stream`             | Snapshot of all trains; Server-Sent Events with `pos` and `meta` updates |
+| `GET /api/search?q=`                           | Trains and stations matching a number or a name                          |
+| `GET /api/train/:id`                           | One run: stops, times, delays, route geometry, history summary           |
+| `GET /api/train-number/:num?days=`             | History of a train number                                                |
+| `GET /api/station/:code`, `/board`             | Station statistics; live departures and arrivals                         |
+| `GET /api/trip?from=&to=&date=&time=`          | Direct trains between two stations, with risk                            |
+| `GET /api/corridor?from=&to=&days=`            | Performance of a stretch                                                 |
+| `GET /api/overview?date=`, `/api/trend?days=`  | Network punctuality for a day; daily trend                               |
+| `GET /api/segments?days=`, `/api/routes?days=` | Where delay builds up; busiest relations                                 |
+| `GET /api/replay?t=`                           | Every train's position at a past moment                                  |
+| `GET /api/status`                              | Collector health                                                         |
 
 Train ids look like `VT:S01700:9515:2026-12-15` (origin station, number, service day) or `IT:9975:2026-12-15` for Italo.
 
 ## Development
 
+Rotaie is a TypeScript monorepo managed with pnpm workspaces.
+
 ```bash
-npm ci
-npm test           # unit tests (node:test)
-npm run demo       # mock data, no network needed
-npm run dev        # restart on file changes
+pnpm install
+pnpm dev           # server on :8736 (restarts on changes), web app with hot reload on :5173
+pnpm demo          # mock data, no network needed
+pnpm check         # Biome lint, type check and tests for every package
+pnpm format        # Biome formatting and import sorting
 ```
 
+`pnpm dev` talks to the real ViaggiaTreno and Italo services. To develop against the mock instead, run `pnpm --filter @rotaie/server demo` in one terminal and `pnpm --filter @rotaie/web dev` in another, then open http://localhost:5173.
+
 ```
-src/
-  server.js          wiring, HTTP server, periodic jobs
-  upstream/          ViaggiaTreno and Italo clients
-  collectors/        train discovery and tracking, Italo board stitching
-  runs.js            train model and delay estimates
-  positions.js       where a train is at a given moment
-  railgraph.js       OpenStreetMap rail graph and routing
-  analytics.js       punctuality, stretches, risk
-  replay.js          time machine
-  api.js, hub.js     REST API and live push
-public/              the web page (MapLibre GL, no build step)
-tools/               mock services, demo, history seeder, rail graph builder
-test/                unit tests
+apps/
+  server/            Fastify API, collectors and live push (Node, SQLite)
+    src/
+      main.ts        entry point; context.ts wires the services, app.ts the HTTP server
+      api/routes.ts  REST API, validated with zod
+      upstream/      ViaggiaTreno and Italo clients
+      collectors/    train discovery and tracking, Italo board stitching
+      runs.ts        train model and delay estimates
+      positions.ts   where a train is at a given moment
+      railgraph.ts   OpenStreetMap rail graph and routing
+      analytics.ts   punctuality, stretches, risk
+      replay.ts      time machine
+      hub.ts, sse.ts live positions over Server-Sent Events
+    scripts/         mock services, demo, history seeder, rail graph builder
+    test/            unit and API tests (Vitest)
+  web/               React app built with Vite
+    src/
+      router.tsx     TanStack Router: one route per tab, the detail sheet in the URL
+      lib/api.ts     TanStack Query options for every endpoint
+      lib/map-view.ts MapLibre map (imperative, outside React)
+      lib/live-store.ts live and replayed train positions
+      panels/        Trains, Plan a trip, Network, Lines, and the detail sheet
+packages/
+  shared/            API types, operators, delay bands and Europe/Rome time, used by both apps
 ```
+
+Every view has its own URL, so trains, stations and trips can be shared: `/?train=VT:S01700:9515:2026-12-15`, `/?station=S01700`, `/trip?from=S01700&to=S08409`, `/network?date=2026-12-14`, `/lines?days=30`.
 
 ## License
 

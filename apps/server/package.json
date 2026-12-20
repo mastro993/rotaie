@@ -1,0 +1,31 @@
+{
+  "name": "@rotaie/server",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rotaie server: collects ViaggiaTreno and Italo data, stores history in SQLite and serves the API and the web app.",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env --disable-warning=ExperimentalWarning src/main.ts",
+    "demo": "tsx --disable-warning=ExperimentalWarning scripts/demo.ts",
+    "mock": "tsx scripts/mock-upstream.ts",
+    "build": "tsdown",
+    "start": "node --env-file-if-exists=../../.env --disable-warning=ExperimentalWarning dist/main.mjs",
+    "rail:build": "tsx --env-file-if-exists=../../.env --disable-warning=ExperimentalWarning scripts/build-rail-graph.ts",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/compress": "9.4.2",
+    "@fastify/static": "11.0.0",
+    "fastify": "5.12.10",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@rotaie/shared": "workspace:*",
+    "@types/node": "26.6.12",
+    "tsdown": "0.23.11",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
