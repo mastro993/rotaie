@@ -19,7 +19,7 @@ const str = (name, def) => process.env[name] || def;
 
 export const config = {
   root,
-  port: num('PORT', 8080),
+  port: num('PORT', 8736),
   host: str('HOST', '0.0.0.0'),
   dataDir: path.resolve(str('DATA_DIR', path.join(root, 'data'))),
 

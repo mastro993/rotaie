@@ -27,7 +27,7 @@ cd rotaie
 docker compose up -d --build
 ```
 
-Then open **http://localhost:8080**, or `http://<your-server>:8080` from another device.
+Then open **http://localhost:8736**, or `http://<your-server>:8736` from another device.
 
 On the first start, Rotaie downloads the station list (about 3,300 stations) and starts sweeping the station boards. Trains appear within a minute or two, beginning with the big hubs, and the map fills up over the first 20–30 minutes. Statistics get more useful every day it runs, because history is only collected while the container is up.
 
@@ -45,7 +45,7 @@ The most useful settings:
 
 | Variable | Default | What it does |
 |---|---|---|
-| `PORT` | `8080` | Port on the host |
+| `PORT` | `8736` | Port on the host |
 | `VT_MAX_RPS` | `6` | Maximum requests per second to ViaggiaTreno. Please keep it low. |
 | `TRACK_INTERVAL_S` | `120` | How often each running train is refreshed, in seconds |
 | `ENABLE_ITALO` | `true` | Also collect Italo trains |
@@ -78,7 +78,7 @@ To back it up, stop the container and copy the folder. To start fresh, stop the 
 ```bash
 docker build -t rotaie .
 docker run -d --name rotaie --restart unless-stopped \
-  -p 8080:8080 -v "$(pwd)/data:/data" \
+  -p 8736:8736 -v "$(pwd)/data:/data" \
   -e VT_MAX_RPS=6 rotaie
 ```
 
@@ -97,7 +97,7 @@ On Unraid, Rotaie runs as a Compose stack using the ready-made image `ghcr.io/ma
        container_name: rotaie
        restart: unless-stopped
        ports:
-         - "8080:8080"
+         - "8736:8736"
        volumes:
          - /mnt/user/appdata/rotaie:/data
        environment:
@@ -107,17 +107,17 @@ On Unraid, Rotaie runs as a Compose stack using the ready-made image `ghcr.io/ma
          - RAIL_GEOMETRY=auto
          - RETENTION_DAYS=120
        labels:
-         net.unraid.docker.webui: "http://[IP]:[PORT:8080]/"
+         net.unraid.docker.webui: "http://[IP]:[PORT:8736]/"
          net.unraid.docker.icon: "https://raw.githubusercontent.com/mastro993/rotaie/main/docs/icon.png"
    ```
 
-4. **Start it.** Click **Compose Up**. Rotaie then appears in the Docker tab with its icon. Click it and choose **WebUI**, or open `http://<unraid-ip>:8080`.
+4. **Start it.** Click **Compose Up**. Rotaie then appears in the Docker tab with its icon. Click it and choose **WebUI**, or open `http://<unraid-ip>:8736`.
 
 To **update**, click **Update Stack**: it pulls the latest image and recreates the container. Your data in `/mnt/user/appdata/rotaie` is kept.
 
 A few things worth knowing:
 
-- **Port already in use.** If another container already uses 8080, change the left number in `ports`, for example `"8090:8080"`, and the port in the `webui` label to match.
+- **Port already in use.** If another container already uses 8736, change the left number in `ports`, for example `"8737:8736"`, and the port in the `webui` label to match.
 - **Settings.** Any variable from the [settings table](#settings) goes under `environment`. After changing them, click **Compose Up** again.
 - **Database speed.** If your appdata share lives on a cache pool, mapping `/mnt/cache/appdata/rotaie` instead keeps the SQLite database off the user-share layer, which is a little faster.
 - **Logs.** Click the Rotaie icon and choose **Logs**.

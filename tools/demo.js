@@ -10,7 +10,7 @@ const dataDir = path.join(root, 'data-demo');
 const env = {
   ...process.env,
   DATA_DIR: dataDir, VT_BASE: 'http://127.0.0.1:9090/infomobilita/resteasy/viaggiatreno', ITALO_BASE: 'http://127.0.0.1:9090',
-  MIN_STATIONS: '10', RAIL_GEOMETRY: 'off', TRACK_INTERVAL_S: process.env.TRACK_INTERVAL_S || '30', VT_MAX_RPS: '20', PORT: process.env.PORT || '8080',
+  MIN_STATIONS: '10', RAIL_GEOMETRY: 'off', TRACK_INTERVAL_S: process.env.TRACK_INTERVAL_S || '30', VT_MAX_RPS: '20', PORT: process.env.PORT || '8736',
 };
 const run = (args, opts = {}) => spawn(process.execPath, ['--disable-warning=ExperimentalWarning', ...args], { cwd: root, env, stdio: 'inherit', ...opts });
 

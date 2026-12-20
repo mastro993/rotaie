@@ -7,12 +7,12 @@ services:
     container_name: rotaie
     restart: unless-stopped
     ports:
-      - "${PORT:-8080}:8080"
+      - "${PORT:-8736}:8736"
     volumes:
       - ./data:/data
     labels:
       # Icon and WebUI link in the Unraid Docker tab (ignored elsewhere).
-      net.unraid.docker.webui: "http://[IP]:[PORT:${PORT:-8080}]/"
+      net.unraid.docker.webui: "http://[IP]:[PORT:${PORT:-8736}]/"
       net.unraid.docker.icon: "https://raw.githubusercontent.com/mastro993/rotaie/main/docs/icon.png"
     environment:
       # Any of these can be set in a .env file next to this one (see .env.example).
