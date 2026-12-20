@@ -2,8 +2,8 @@
   "name": "@rotaie/server",
   "version": "2.0.0",
   "private": true,
-  "type": "module",
   "description": "Rotaie server: collects ViaggiaTreno and Italo data, stores history in SQLite and serves the API and the web app.",
+  "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=../../.env --disable-warning=ExperimentalWarning src/main.ts",
     "demo": "tsx --disable-warning=ExperimentalWarning scripts/demo.ts",

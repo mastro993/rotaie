@@ -9,7 +9,7 @@ import { stationBoardQuery, stationQuery } from '../../lib/api';
 import { useApp } from '../../lib/app-context';
 import { hm, mins, pct, title } from '../../lib/format';
 import { setFilters } from '../../lib/ui-store';
-import { DetailError, DetailHead, DetailLoading } from '../DetailPanel';
+import { DetailError, DetailHead, DetailLoading } from './parts';
 
 export function StationView({ code }: { code: string }) {
   const { map, live, stationByCode } = useApp();

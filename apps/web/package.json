@@ -2,8 +2,8 @@
   "name": "@rotaie/web",
   "version": "2.0.0",
   "private": true,
-  "type": "module",
   "description": "Rotaie web app: the live map, train and station details, trip planner and statistics.",
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

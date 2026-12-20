@@ -10,7 +10,7 @@ export class Limiter {
   readonly concurrency: number;
   private tokens: number;
   private active = 0;
-  // biome-ignore lint/suspicious/noExplicitAny: jobs of any result type share the queues
+  // Jobs of any result type share the queues
   private readonly queues: Job<any>[][] = [[], [], [], []];
   private last = Date.now();
   private timer: NodeJS.Timeout | null = null;

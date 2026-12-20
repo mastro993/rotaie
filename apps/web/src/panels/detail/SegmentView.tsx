@@ -4,7 +4,7 @@ import { useActions } from '../../lib/actions';
 import { corridorQuery } from '../../lib/api';
 import { useStationName } from '../../lib/app-context';
 import { pct, signed, title } from '../../lib/format';
-import { DetailError, DetailHead, DetailLoading } from '../DetailPanel';
+import { DetailError, DetailHead, DetailLoading } from './parts';
 
 export function SegmentView({ a, b, days }: { a: string; b: string; days: number }) {
   const { openNumber } = useActions();

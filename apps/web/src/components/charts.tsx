@@ -202,6 +202,7 @@ export function LineChart({
 export function ShareBar({ parts, ariaLabel = '' }: { parts: { value: number; color: string; label: string }[]; ariaLabel?: string }) {
   const total = parts.reduce((a, p) => a + (p.value || 0), 0) || 1;
   return (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a CSS bar chart, labelled as one image
     <div className="share-bar" role="img" aria-label={ariaLabel}>
       {parts
         .filter((p) => p.value)

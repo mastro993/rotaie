@@ -240,7 +240,9 @@ function StatsTable({ rows, name }: { rows: GroupStats[]; name: (key: string) =>
     <table className="table">
       <thead>
         <tr>
-          <th />
+          <th>
+            <span className="sr-only">Name</span>
+          </th>
           <th className="n">Runs</th>
           <th className="n">On time</th>
           <th className="n">Avg</th>

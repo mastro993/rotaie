@@ -10,7 +10,7 @@ import { trainQuery } from '../../lib/api';
 import { useApp, useLiveVersion } from '../../lib/app-context';
 import { delayText, hm, title } from '../../lib/format';
 import { setUi, toast, ui } from '../../lib/ui-store';
-import { DetailError, DetailHead, DetailLoading } from '../DetailPanel';
+import { DetailError, DetailHead, DetailLoading } from './parts';
 import { DayStrip, HistorySummary } from './history';
 
 export function TrainView({ id }: { id: string }) {
@@ -125,8 +125,8 @@ function TrainBody({ d }: { d: TrainDetail }) {
               aria-pressed={follow}
               onClick={() => {
                 if (!map) return;
-                map.follow = !map.follow;
-                if (map.follow && map.selectedPos) map.flyTo(map.selectedPos, 11);
+                const on = map.toggleFollow();
+                if (on && map.selectedPos) map.flyTo(map.selectedPos, 11);
               }}
             >
               Follow on map
@@ -181,7 +181,9 @@ function TrainBody({ d }: { d: TrainDetail }) {
 
 function Stops({ d }: { d: TrainDetail }) {
   const { openStation } = useActions();
-  let hereMarked = false;
+  // The train is between this stop and the next one.
+  const pos = d.geometry.pos;
+  const here = d.status === 'running' && pos?.state === 'moving' ? pos.from : -1;
   return (
     <ol className="stops">
       {d.stops.map((s, i) => {
@@ -190,10 +192,8 @@ function Stops({ d }: { d: TrainDetail }) {
         const dDelay = s.actArr ? s.delayArr : s.actDep ? s.delayDep : d.status === 'running' && !s.passed ? d.delay : null;
         const changed = exp != null && sched != null && Math.round((exp - sched) / 60_000) !== 0;
         const showDep = s.schedArr != null && s.schedDep != null && s.schedDep - s.schedArr >= 120_000;
-        const pos = d.geometry.pos;
         const atNow = pos?.state === 'at' && pos.from === i;
-        const isHere = d.status === 'running' && pos?.state === 'moving' && pos.from === i && !hereMarked;
-        if (isHere) hereMarked = true;
+        const isHere = i === here;
         const cls = ['stop', s.passed && 'passed', s.cancelled && 'cancelled', isHere && 'here', atNow && 'at'].filter(Boolean).join(' ');
         const meta = s.cancelled
           ? 'Stop cancelled'
@@ -203,6 +203,7 @@ function Stops({ d }: { d: TrainDetail }) {
               ? 'From usual timetable'
               : '';
         return (
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- a shortcut; stations are also in search
           <li key={`${s.code}-${i}`} className={cls} style={{ cursor: 'pointer' }} onClick={() => openStation(s.code)}>
             <span className="node" />
             <span>

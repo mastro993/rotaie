@@ -319,7 +319,7 @@ export class ItaloCollector {
   private housekeeping(): void {
     const now = Date.now();
     const minDate = addDays(today(), -1);
-    for (const run of [...this.live.runs.values()]) {
+    for (const run of this.live.runs.values()) {
       if (run.src !== 'italo') continue;
       const last = run.stops[run.stops.length - 1];
       if (!run.finishedAt && last && now > (last.estArr ?? 0) + 45 * MIN && now - (run.lastObs ?? 0) > 45 * MIN) {

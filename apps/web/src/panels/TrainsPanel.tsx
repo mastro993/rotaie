@@ -124,8 +124,11 @@ function TrainList({ f }: { f: Filters }) {
   useLiveVersion(['meta'], 700);
 
   // A new filter starts the list from the top.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the filters change
-  useEffect(() => setLimit(PAGE), [f]);
+  const [listFor, setListFor] = useState(f);
+  if (listFor !== f) {
+    setListFor(f);
+    setLimit(PAGE);
+  }
 
   // "Only trains in map view" follows the map.
   useEffect(() => {

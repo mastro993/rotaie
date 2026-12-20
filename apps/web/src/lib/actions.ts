@@ -14,7 +14,7 @@ export function useActions() {
 
   const openDetail = useCallback(
     (detail: DetailSearch) => {
-      // biome-ignore lint/suspicious/noExplicitAny: keeps the current route and its own search params
+      // `as any`: keeps the current route and its own search params
       navigate({ to: '.', search: (prev: any) => ({ ...prev, ...CLEAR, ...detail }) } as any);
     },
     [navigate],
@@ -38,7 +38,7 @@ export function useActions() {
       },
       /** Opens a board tab, keeping the detail sheet as it is. */
       openTab: (to: '/' | '/trip' | '/network' | '/lines', search: Record<string, unknown> = {}) => {
-        // biome-ignore lint/suspicious/noExplicitAny: search params differ per tab
+        // `as any`: search params differ per tab
         navigate({ to, search: (prev: any) => ({ ...keepDetail(prev), ...search }) } as any);
         if (isMobile()) setUi({ sheet: 'normal' });
       },

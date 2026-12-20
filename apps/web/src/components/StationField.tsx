@@ -1,6 +1,6 @@
 // Station picker with local autocomplete (the station list is already in the browser).
 import { type CompactStation, searchKey } from '@rotaie/shared';
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { useApp } from '../lib/app-context';
 import { title } from '../lib/format';
 
@@ -57,8 +57,11 @@ export function StationField({
   const listId = useId();
 
   // Follow changes made from outside (swap, reset, links).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the chosen code changes
-  useEffect(() => setText(nameOf(value)), [value]);
+  const [shown, setShown] = useState(value);
+  if (shown !== value) {
+    setShown(value);
+    setText(nameOf(value));
+  }
 
   const items = open ? searchStations(stations, text) : [];
   const choose = (s: CompactStation | null) => {
@@ -112,10 +115,12 @@ export function StationField({
         </button>
       ) : null}
       {items.length > 0 && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA combobox pattern
         <div className="suggest" role="listbox" id={listId}>
           {items.map((s, i) => (
             <button
               type="button"
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA combobox pattern
               role="option"
               key={s[0]}
               aria-selected={i === active}

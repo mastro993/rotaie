@@ -97,7 +97,7 @@ On Unraid, Rotaie runs as a Compose stack using the ready-made image `ghcr.io/ma
        container_name: rotaie
        restart: unless-stopped
        ports:
-         - "8736:8736"
+         - '8736:8736'
        volumes:
          - /mnt/user/appdata/rotaie:/data
        environment:
@@ -107,8 +107,8 @@ On Unraid, Rotaie runs as a Compose stack using the ready-made image `ghcr.io/ma
          - RAIL_GEOMETRY=auto
          - RETENTION_DAYS=120
        labels:
-         net.unraid.docker.webui: "http://[IP]:[PORT:8736]/"
-         net.unraid.docker.icon: "https://raw.githubusercontent.com/mastro993/rotaie/main/docs/icon.png"
+         net.unraid.docker.webui: 'http://[IP]:[PORT:8736]/'
+         net.unraid.docker.icon: 'https://raw.githubusercontent.com/mastro993/rotaie/main/docs/icon.png'
    ```
 
 4. **Start it.** Click **Compose Up**. Rotaie then appears in the Docker tab with its icon. Click it and choose **WebUI**, or open `http://<unraid-ip>:8736`.
@@ -182,8 +182,8 @@ Rotaie is a TypeScript monorepo managed with pnpm workspaces.
 pnpm install
 pnpm dev           # server on :8736 (restarts on changes), web app with hot reload on :5173
 pnpm demo          # mock data, no network needed
-pnpm check         # Biome lint, type check and tests for every package
-pnpm format        # Biome formatting and import sorting
+pnpm check         # oxlint, oxfmt check, type check and tests for every package
+pnpm format        # format everything with oxfmt
 ```
 
 `pnpm dev` talks to the real ViaggiaTreno and Italo services. To develop against the mock instead, run `pnpm --filter @rotaie/server demo` in one terminal and `pnpm --filter @rotaie/web dev` in another, then open http://localhost:5173.

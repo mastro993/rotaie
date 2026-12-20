@@ -50,11 +50,12 @@ export function useStationName() {
   return useCallback((code: string) => stationByCode.get(code)?.[1] ?? code, [stationByCode]);
 }
 
-/** Re-renders every `ms` milliseconds (clocks, the time bar). */
-export function useTicker(ms: number): void {
-  const [, setN] = useState(0);
+/** Current time, refreshed every `ms` milliseconds (clocks, the time bar). */
+export function useNow(ms: number): number {
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const id = setInterval(() => setN((n) => n + 1), ms);
+    const id = setInterval(() => setNow(Date.now()), ms);
     return () => clearInterval(id);
   }, [ms]);
+  return now;
 }

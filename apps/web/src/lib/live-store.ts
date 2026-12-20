@@ -150,7 +150,7 @@ export class LiveStore {
       const jump = Math.abs(now.lon - next.lon) + Math.abs(now.lat - next.lat) > 0.5;
       this.pos.set(sid, { a: jump ? { ...next, t: rt } : { ...now, t: rt }, b: next });
     }
-    for (const sid of [...this.pos.keys()]) if (!seen.has(sid)) this.pos.delete(sid);
+    for (const sid of this.pos.keys()) if (!seen.has(sid)) this.pos.delete(sid);
     this.lastPosAt = Date.now();
     this.emit('positions');
   }

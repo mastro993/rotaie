@@ -253,7 +253,7 @@ export class VTCollector {
   private housekeeping(): void {
     const now = Date.now();
     const minDate = addDays(today(), -1);
-    for (const r of [...this.live.runs.values()]) {
+    for (const r of this.live.runs.values()) {
       if (r.src !== 'vt') continue;
       if (r.finishedAt && now - r.finishedAt > 15 * MIN) this.live.remove(r);
       else if (r.date < minDate) this.live.remove(r);

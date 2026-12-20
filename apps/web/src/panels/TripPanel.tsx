@@ -3,7 +3,7 @@
 import type { RiskLevel, TripLeg, TripResponse, TripTrain } from '@rotaie/shared';
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Bars } from '../components/charts';
 import { DelayChip, Loading } from '../components/DelayChip';
 import { StationField } from '../components/StationField';
@@ -21,14 +21,18 @@ export function TripPanel() {
   const navigate = useNavigate();
   const [from, setFrom] = useState(s.from ?? null);
   const [to, setTo] = useState(s.to ?? null);
-  const [date, setDate] = useState(s.date ?? romeDateKey());
-  const [time, setTime] = useState(s.time ?? hm(Date.now()));
+  const [date, setDate] = useState(() => s.date ?? romeDateKey());
+  const [time, setTime] = useState(() => s.time ?? hm(Date.now()));
   const [days, setDays] = useState(s.days ?? 28);
   const [problem, setProblem] = useState<string | null>(null);
 
   // Links from elsewhere (a station's "plan a trip from here") change the URL.
-  useEffect(() => setFrom(s.from ?? null), [s.from]);
-  useEffect(() => setTo(s.to ?? null), [s.to]);
+  const [linked, setLinked] = useState({ from: s.from, to: s.to });
+  if (linked.from !== s.from || linked.to !== s.to) {
+    setLinked({ from: s.from, to: s.to });
+    if (linked.from !== s.from) setFrom(s.from ?? null);
+    if (linked.to !== s.to) setTo(s.to ?? null);
+  }
 
   const params =
     s.from && s.to && s.from !== s.to ? { from: s.from, to: s.to, date: s.date ?? romeDateKey(), time: s.time ?? '00:00', days: s.days ?? 28 } : null;
@@ -192,10 +196,10 @@ function TripRow({ t, wd, onOpen }: { t: TripTrain; wd: number; onOpen: () => vo
   const depEst = L?.depEst && L.depSched && L.depEst - L.depSched >= 60_000 ? hm(L.depEst) : null;
   const arrEst = L?.arrEst && L.arrSched && L.arrEst - L.arrSched >= 60_000 ? hm(L.arrEst) : null;
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a grid row, styled as a card
     <div
       className="trip"
       tabIndex={0}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a card with block content, laid out as a grid
       role="button"
       onClick={onOpen}
       onKeyDown={(e) => {

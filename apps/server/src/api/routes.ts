@@ -89,34 +89,28 @@ export const registerRoutes: FastifyPluginAsync<{ ctx: AppContext }> = async (ap
   };
 
   // ---------- meta ----------
-  app.get(
-    '/config',
-    async (): Promise<ConfigResponse> => ({
-      onTimeMin: config.onTimeMin,
-      lateMin: config.lateMin,
-      pushIntervalS: config.pushIntervalS,
-      operators: OPERATORS,
-      groups: OPERATOR_GROUPS,
-      categories: CATEGORIES,
-      categoryOrder: CATEGORY_ORDER,
-      now: Date.now(),
-      today: today(),
-    }),
-  );
+  app.get('/config', async (): Promise<ConfigResponse> => ({
+    onTimeMin: config.onTimeMin,
+    lateMin: config.lateMin,
+    pushIntervalS: config.pushIntervalS,
+    operators: OPERATORS,
+    groups: OPERATOR_GROUPS,
+    categories: CATEGORIES,
+    categoryOrder: CATEGORY_ORDER,
+    now: Date.now(),
+    today: today(),
+  }));
 
-  app.get(
-    '/status',
-    async (): Promise<StatusResponse> => ({
-      now: Date.now(),
-      clients: sse.clients.size,
-      runsInMemory: live.runs.size,
-      stations: stations.size,
-      vt: vtCollector.status(),
-      italo: italoCollector ? italoCollector.status() : { state: 'disabled' },
-      rail: { ...rail.status },
-      dbDays: store.get<{ n: number; first: DateKey | null }>('SELECT COUNT(DISTINCT date) n, MIN(date) first FROM runs'),
-    }),
-  );
+  app.get('/status', async (): Promise<StatusResponse> => ({
+    now: Date.now(),
+    clients: sse.clients.size,
+    runsInMemory: live.runs.size,
+    stations: stations.size,
+    vt: vtCollector.status(),
+    italo: italoCollector ? italoCollector.status() : { state: 'disabled' },
+    rail: { ...rail.status },
+    dbDays: store.get<{ n: number; first: DateKey | null }>('SELECT COUNT(DISTINCT date) n, MIN(date) first FROM runs'),
+  }));
 
   app.get('/stations', async (_req, reply): Promise<StationsResponse> => {
     reply.header('Cache-Control', 'public, max-age=600');

@@ -96,9 +96,9 @@ function Board() {
 function Toast() {
   const msg = useStore(ui, (s) => s.toast);
   return (
-    <div className="toast" role="status" hidden={!msg}>
+    <output className="toast" hidden={!msg}>
       {msg}
-    </div>
+    </output>
   );
 }
 

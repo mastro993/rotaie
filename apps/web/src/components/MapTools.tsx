@@ -17,11 +17,10 @@ export function MapTools() {
   const { map } = useApp();
   const { openTab } = useActions();
   const layers = useStore(ui, (s) => s.layers);
-  const [basemap, setBasemap] = useState<Basemap | undefined>(map?.basemap);
+  const [, rerender] = useState(0);
+  const basemap = map?.basemap;
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-
-  useEffect(() => setBasemap(map?.basemap), [map]);
 
   useEffect(() => {
     if (!open) return;
@@ -34,7 +33,7 @@ export function MapTools() {
 
   return (
     <div className="map-tools" ref={box}>
-      {/* biome-ignore lint/a11y/useSemanticElements: a segmented control, not a form */}
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a segmented control, not a form */}
       <div className="seg" role="group" aria-label="Basemap">
         {(Object.keys(BASEMAPS) as Basemap[]).map((k) => (
           <button
@@ -43,7 +42,7 @@ export function MapTools() {
             aria-pressed={k === basemap}
             onClick={() => {
               map?.setBasemap(k);
-              setBasemap(k);
+              rerender((n) => n + 1);
             }}
           >
             {BASEMAPS[k].name}

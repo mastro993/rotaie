@@ -1,6 +1,6 @@
 // Time machine: replay any moment of a past day, or go back to live.
 import { useEffect, useState } from 'react';
-import { useApp, useLiveVersion, useTicker } from '../lib/app-context';
+import { useApp, useLiveVersion, useNow } from '../lib/app-context';
 import { hm, minutesToHm, romeDateKey, romeTime } from '../lib/format';
 
 const SPEEDS = [
@@ -12,7 +12,7 @@ const SPEEDS = [
 
 export function TimeBar() {
   const { live } = useApp();
-  useTicker(500);
+  const now = useNow(500);
   useLiveVersion(['mode'], 0);
   const t = live.clock();
   const [drag, setDrag] = useState<number | null>(null);
@@ -51,7 +51,7 @@ export function TimeBar() {
       <input
         type="date"
         id="tb-date"
-        max={romeDateKey()}
+        max={romeDateKey(now)}
         value={day}
         onChange={(e) => {
           if (e.target.value) void replayAt(e.target.value, minute);

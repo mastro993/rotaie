@@ -1,6 +1,6 @@
 // Hosts the MapLibre map. The MapView instance lives outside React and is shared via context.
 import { useRouter } from '@tanstack/react-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useActions } from '../lib/actions';
 import { useApp } from '../lib/app-context';
 import { MapView } from '../lib/map-view';
@@ -12,7 +12,9 @@ export function MapCanvas() {
   const actions = useActions();
   // Handlers change with navigation; the map keeps calling the latest ones.
   const latest = useRef(actions);
-  latest.current = actions;
+  useLayoutEffect(() => {
+    latest.current = actions;
+  });
   const router = useRouter();
 
   useEffect(() => {

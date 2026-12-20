@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useActions } from '../../lib/actions';
 import { trainNumberQuery } from '../../lib/api';
 import { dayShort, delayText, signed, title } from '../../lib/format';
-import { DetailError, DetailHead, DetailLoading } from '../DetailPanel';
+import { DetailError, DetailHead, DetailLoading } from './parts';
 import { DayStrip, HistorySummary } from './history';
 
 export function NumberView({ num, cat = '' }: { num: string; cat?: string | undefined }) {

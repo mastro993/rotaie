@@ -91,8 +91,7 @@ export function SearchBox() {
   const showList = open && !!text.trim();
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: the <search> element is not styled by app.css yet
-    <div className="search" role="search">
+    <search className="search">
       <label className="sr-only" htmlFor="q">
         Search a train number or a station
       </label>
@@ -117,6 +116,7 @@ export function SearchBox() {
         onKeyDown={onKeyDown}
       />
       <kbd className="search-key">/</kbd>
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA combobox pattern */}
       <div id="search-results" className="results" role="listbox" hidden={!showList}>
         {groups.map((g) => {
           const list = items.map((it, i) => [it, i] as const).filter(([it]) => it.kind === g.kind);
@@ -129,6 +129,7 @@ export function SearchBox() {
                   type="button"
                   key={i}
                   className="result"
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA combobox pattern
                   role="option"
                   aria-selected={i === active}
                   ref={i === active ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
@@ -151,7 +152,7 @@ export function SearchBox() {
           <p className="empty">{remote.error?.message ?? 'Nothing found. Try a train number like 9519, or a station name.'}</p>
         ) : null}
       </div>
-    </div>
+    </search>
   );
 }
 

@@ -191,6 +191,12 @@ export class MapView {
     return this._follow;
   }
 
+  /** Turns following the selected train on or off; returns the new state. */
+  toggleFollow(): boolean {
+    this.follow = !this._follow;
+    return this._follow;
+  }
+
   set follow(on: boolean) {
     if (on === this._follow) return;
     this._follow = on;
@@ -621,13 +627,11 @@ export class MapView {
     this.segmentsData = {
       type: 'FeatureCollection',
       features: list
-        .map(
-          (s): GeoJSON.Feature => ({
-            type: 'Feature',
-            geometry: { type: 'LineString', coordinates: [s.ca, s.cb] },
-            properties: { gain: s.gain, n: s.n, delay: s.delay, a: s.a, b: s.b, from: stationName(s.a), to: stationName(s.b) },
-          }),
-        )
+        .map((s): GeoJSON.Feature => ({
+          type: 'Feature',
+          geometry: { type: 'LineString', coordinates: [s.ca, s.cb] },
+          properties: { gain: s.gain, n: s.n, delay: s.delay, a: s.a, b: s.b, from: stationName(s.a), to: stationName(s.b) },
+        }))
         .sort((x, y) => (x.properties?.gain ?? 0) - (y.properties?.gain ?? 0)),
     };
     if (this.ready) this.source('segments')?.setData(this.segmentsData);

@@ -313,7 +313,7 @@ export class Analytics {
             cancelled: 0,
             total: 0,
             dates: [],
-            weekdays: new Array(7).fill(0),
+            weekdays: Array.from({ length: 7 }, () => 0),
           };
           trains.set(key, t);
         }
