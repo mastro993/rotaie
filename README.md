@@ -19,7 +19,7 @@ It's a small self-hosted app: one Docker container with a SQLite database, opene
 
 ## Install with Docker
 
-You need Docker with the Compose plugin. Rotaie runs on any Docker host: a Linux server, a NAS such as Unraid or Synology, a Mac, or an arm64 board like a Raspberry Pi 4 or 5.
+You need Docker with the Compose plugin. Rotaie runs on any Docker host: a Linux server, a NAS, a Mac, or an arm64 board like a Raspberry Pi 4 or 5. On Unraid, follow [Install on Unraid](#install-on-unraid) instead.
 
 ```bash
 git clone https://github.com/mastro993/rotaie.git
@@ -81,6 +81,72 @@ docker run -d --name rotaie --restart unless-stopped \
   -p 8080:8080 -v "$(pwd)/data:/data" \
   -e VT_MAX_RPS=6 rotaie
 ```
+
+## Install on Unraid
+
+Rotaie isn't in Community Applications, so you build its image once from the Unraid terminal. It then shows up in the Docker tab like any other app, with its icon and a WebUI link. Everything is kept in `appdata`.
+
+**1. Download and build.** Open the terminal (the `>_` icon at the top right of the Unraid web UI) and run:
+
+```bash
+mkdir -p /mnt/user/appdata/rotaie && cd /mnt/user/appdata/rotaie
+wget -qO- https://github.com/mastro993/rotaie/archive/refs/heads/main.tar.gz | tar -xz
+docker build -t rotaie:latest rotaie-main
+```
+
+**2. Start the container.**
+
+```bash
+docker run -d --name rotaie --restart unless-stopped \
+  -p 8080:8080 \
+  -v /mnt/user/appdata/rotaie/data:/data \
+  -l net.unraid.docker.webui='http://[IP]:[PORT:8080]/' \
+  -l net.unraid.docker.icon='https://raw.githubusercontent.com/mastro993/rotaie/main/docs/icon.png' \
+  rotaie:latest
+```
+
+**3. Open it.** In the **Docker** tab, click the Rotaie icon and choose **WebUI**, or go to `http://<unraid-ip>:8080`.
+
+A few things worth knowing:
+
+- **Port already in use.** If another container already uses 8080, pick a free host port: change `-p 8080:8080` to, say, `-p 8090:8080` and `[PORT:8080]` to `[PORT:8090]`.
+- **Settings.** Add `-e NAME=value` before `rotaie:latest`, for example `-e RETENTION_DAYS=60`, using the variables from the [settings table](#settings). To change them later, run `docker rm -f rotaie` and the `docker run` command again. Your data stays in appdata.
+- **Database speed.** If your appdata share lives on a cache pool, using `/mnt/cache/appdata/rotaie/data` for the volume keeps the SQLite database off the user-share layer, which is a little faster.
+- **Logs.** Click the Rotaie icon and choose **Logs**, or run `docker logs -f rotaie`.
+
+**Updating.** Download and build the new version, then recreate the container with the same `docker run` command as in step 2:
+
+```bash
+cd /mnt/user/appdata/rotaie && rm -rf rotaie-main
+wget -qO- https://github.com/mastro993/rotaie/archive/refs/heads/main.tar.gz | tar -xz
+docker build -t rotaie:latest rotaie-main
+docker rm -f rotaie
+```
+
+### With the Docker Compose Manager plugin
+
+If you use the Docker Compose Manager plugin from Community Applications, do step 1 above. Then, in the Docker tab, add a new stack called `rotaie`, paste this compose file into it and press **Compose Up**:
+
+```yaml
+services:
+  rotaie:
+    build: /mnt/user/appdata/rotaie/rotaie-main
+    image: rotaie:latest
+    container_name: rotaie
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - /mnt/user/appdata/rotaie/data:/data
+    environment:
+      - VT_MAX_RPS=6
+      - RETENTION_DAYS=120
+    labels:
+      net.unraid.docker.webui: "http://[IP]:[PORT:8080]/"
+      net.unraid.docker.icon: "https://raw.githubusercontent.com/mastro993/rotaie/main/docs/icon.png"
+```
+
+To update, repeat step 1, then press **Compose Down** and **Compose Up**.
 
 ## Run without Docker
 
