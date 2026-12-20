@@ -1,11 +1,12 @@
-# Tests the app, then builds the Docker image for amd64 and arm64 and publishes it
+# Lints, type checks and tests the monorepo, then builds the Docker image for amd64 and arm64 and publishes it
 # to GitHub Container Registry as ghcr.io/<owner>/rotaie.
 name: Docker image
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
+    tags: ['v*']
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -17,15 +18,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm test
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
 
   image:
     needs: test
+    # Pull requests are only checked; images are published from main and tags.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

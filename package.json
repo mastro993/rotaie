@@ -1,29 +1,35 @@
 {
   "name": "rotaie",
-  "version": "1.0.0",
+  "version": "2.0.0",
+  "private": true,
   "description": "Live map of every train in Italy, with delays, history, line performance and trip risk. Self-hosted.",
-  "type": "module",
-  "main": "src/server.js",
-  "engines": {
-    "node": ">=22.13"
-  },
-  "scripts": {
-    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning src/server.js",
-    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
-    "demo": "node tools/demo.js",
-    "mock": "node tools/mock-upstream.js",
-    "rail:build": "node --disable-warning=ExperimentalWarning tools/build-rail-graph.js",
-    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
-  },
   "license": "MIT",
-  "dependencies": {
-    "@fontsource/barlow": "5.3.1",
-    "@fontsource/barlow-condensed": "5.3.1",
-    "maplibre-gl": "6.22.0"
-  },
+  "author": "Federico Mastrini",
   "repository": {
     "type": "git",
     "url": "https://github.com/mastro993/rotaie.git"
   },
-  "author": "Federico Mastrini"
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @rotaie/server --filter @rotaie/web dev",
+    "demo": "pnpm --filter @rotaie/web build && pnpm --filter @rotaie/server demo",
+    "build": "pnpm -r build",
+    "start": "pnpm --filter @rotaie/server start",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "lint": "oxlint --deny-warnings",
+    "format": "oxfmt",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
+    "rail:build": "pnpm --filter @rotaie/server rail:build",
+    "format:check": "oxfmt --check"
+  },
+  "devDependencies": {
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "typescript": "7.1.2"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "packageManager": "pnpm@10.28.0"
 }

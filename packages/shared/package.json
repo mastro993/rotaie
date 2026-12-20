@@ -1,0 +1,18 @@
+{
+  "name": "@rotaie/shared",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Types and helpers shared by the Rotaie server and web app: API contract, operators, Europe/Rome time.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
